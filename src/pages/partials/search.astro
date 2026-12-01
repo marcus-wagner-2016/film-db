@@ -1,0 +1,24 @@
+---
+// Returns ONLY the movie cards for a search (no layout, no <html>).
+// home.astro fetches this and drops the result into its grid.
+export const prerender = false;
+export const partial = true;
+
+import Movies from "../components/movies.astro";
+import { searchMovies } from "../../lib/watchmode";
+
+const q = Astro.url.searchParams.get("q")?.trim() ?? "";
+const movies = q ? await searchMovies(q) : [];
+---
+
+{
+    movies.map((movie) => (
+        <Movies
+            id={movie.id}
+            title={movie.title}
+            year={movie.year}
+            name={movie.name}
+            poster={movie.poster}
+        />
+    ))
+}
