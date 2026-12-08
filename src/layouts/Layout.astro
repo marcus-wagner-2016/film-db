@@ -22,6 +22,11 @@ const { title = "FilmDB" } = Astro.props;
         </main>
         <footer>
             <p>&copy; {new Date().getFullYear()} FilmDB</p>
+            <p class="credits">
+                This product uses the <a href="https://www.themoviedb.org/">TMDB</a> API
+                but is not endorsed or certified by TMDB. Streaming data provided
+                by <a href="https://www.justwatch.com/">JustWatch</a>.
+            </p>
         </footer>
     </body>
 </html>

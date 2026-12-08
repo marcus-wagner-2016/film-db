@@ -2,25 +2,21 @@
 const { id, title, year, name, poster } = Astro.props;
 ---
 
-<a class="card" href={`/movie/${id}`}>
+<div class="card">
     {poster && <img src={poster} alt={`Poster of ${title}`} />}
     <h2>{title}</h2>
     <p>{year}</p>
     <p>{name}</p>
-</a>
+</div>
 
 <style>
     .card {
         display: block;
+        overflow: hidden;
         padding: 1rem;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        color: inherit;
         text-decoration: none;
     }
-    .card:hover {
-        border-color: #ffbf00;
-    }
+
     h2 {
         margin: 0 0 0.25rem;
         font-size: 1.1rem;

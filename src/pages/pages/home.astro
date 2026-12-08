@@ -3,7 +3,7 @@ export const prerender = false; // run on each visit so ?q= links still work
 
 import Layout from "../../layouts/Layout.astro";
 import Movies from "../../pages/components/movies.astro";
-import { searchMovies, getDefaultMovies } from "../../lib/watchmode";
+import { searchMovies, getDefaultMovies } from "../../lib/tmdb";
 
 // A full page load with ?q= (shared link, refresh) still renders results on the server.
 // Searches typed into the box are handled by the script below without a reload.
@@ -25,28 +25,32 @@ const emptyMessage = q
             required
         />
         <button type="submit">Search</button>
-        <a id="clear" href="/pages/home" hidden={!q}>Clear</a>
+        <a id="clear" href="/pages/home" hidden={!q}>
+            Clear
+        </a>
     </form>
 
     <div id="loading" class="loading" hidden aria-live="polite">
         <span class="sr-only">Loading</span>
-        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
     </div>
 
-    <p id="status" hidden={movies.length > 0}>{emptyMessage}</p>
+    <p id="status" hidden={movies.length > 0}>
+        {emptyMessage}
+    </p>
 
     <div id="results" class="grid" data-has-default={q ? "false" : "true"}>
-        {
-            movies.map((movie) => (
-                <Movies
-                    id={movie.id}
-                    title={movie.title}
-                    year={movie.year}
-                    name={movie.name}
-                    poster={movie.poster}
-                />
-            ))
-        }
+        {movies.map((movie) => (
+            <Movies
+                id={movie.id}
+                title={movie.title}
+                year={movie.year}
+                name={movie.name}
+                poster={movie.poster}
+            />
+        ))}
     </div>
 </Layout>
 
@@ -141,7 +145,8 @@ const emptyMessage = q
 
     // Back/Forward buttons
     window.addEventListener("popstate", () => {
-        const q = new URL(window.location.href).searchParams.get("q")?.trim() ?? "";
+        const q =
+            new URL(window.location.href).searchParams.get("q")?.trim() ?? "";
         input.value = q;
         if (q) search(q);
         else showDefault();
@@ -157,12 +162,6 @@ const emptyMessage = q
     }
     #status {
         padding: 0 1rem;
-    }
-    .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 1rem;
-        padding: 1rem;
     }
 
     /* Loading dots */

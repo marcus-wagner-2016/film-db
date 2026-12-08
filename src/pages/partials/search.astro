@@ -5,7 +5,7 @@ export const prerender = false;
 export const partial = true;
 
 import Movies from "../components/movies.astro";
-import { searchMovies } from "../../lib/watchmode";
+import { searchMovies } from "../../lib/tmdb";
 
 const q = Astro.url.searchParams.get("q")?.trim() ?? "";
 const movies = q ? await searchMovies(q) : [];
