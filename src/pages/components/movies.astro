@@ -3,7 +3,9 @@ const { id, title, year, name, poster } = Astro.props;
 ---
 
 <div class="card">
-    {poster && <img src={poster} alt={`Poster of ${title}`} />}
+    {poster && (
+        <img width="200" height="300" src={poster} alt={`Poster of ${title}`} />
+    )}
     <h2>{title}</h2>
     <p>{year}</p>
     <p>{name}</p>
