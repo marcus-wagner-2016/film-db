@@ -1,30 +1,355 @@
 ---
-const { id, title, year, name, poster } = Astro.props;
+const {
+    id,
+    title,
+    year,
+    services = [],
+    streaming = false,
+    poster,
+} = Astro.props;
+
+// Turns a service name into a CSS class: "YouTube" → "youtube",
+// "Apple TV Store" → "apple-tv-store", "Disney Plus" → "disney-plus"
+const toClass = (name: string) =>
+    name
+        .toLowerCase()
+        .replace(/\+/g, "-plus")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
 ---
 
 <div class="card">
     {poster && (
         <img width="200" height="300" src={poster} alt={`Poster of ${title}`} />
     )}
-    <h2>{title}</h2>
-    <p>{year}</p>
-    <p>{name}</p>
+    <div class="card-content">
+        <h2 class="card-title">{title}</h2>
+        <p class="card-year">{year}</p>
+        <div class="card-services">
+            {services.length > 0 ? (
+                services.map((service: string) => (
+                    <p class={`card-service ${toClass(service)}`}>{service}</p>
+                ))
+            ) : (
+                <p class="card-service not-available">Not available</p>
+            )}
+        </div>
+    </div>
 </div>
 
 <style>
+    .card-services {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1rem;
+        max-width: 17em;
+        width: 100%;
+    }
+
+    .card-service {
+        border-radius: 20em;
+        font-weight: 800;
+        line-height: 1;
+        margin: 0;
+        padding: 0.5rem 1rem;
+
+        /* Fallback for services without a brand color below */
+        background: #e5e5e5;
+        color: #000;
+
+        &.amazon-prime-video {
+            background: #00a8e1;
+        }
+
+        &.amazon-prime-video-with-ads,
+        &.amazon-prime-video-free-with-ads {
+            background: #00a8e1;
+        }
+
+        &.amazon-video {
+            background: #ff9900;
+        }
+
+        &.apple-tv-store {
+            background: #000;
+            color: #fff;
+        }
+
+        &.disney-plus {
+            background: #02d6e8;
+        }
+
+        &.fandango-at-home,
+        &.fandango-at-home-free {
+            background: #ff7300;
+        }
+
+        &.flixfling {
+            background: #f58220;
+        }
+
+        &.fubotv {
+            background: #e03100;
+            color: #fff;
+        }
+
+        &.google-play-movies {
+            background: #4285f4;
+            color: #fff;
+        }
+
+        &.hbo-max-amazon-channel,
+        &.hbo-max {
+            background: #4e505b;
+            color: #fff;
+        }
+
+        &.hoopla {
+            background: #0267f2;
+            color: #fff;
+        }
+
+        &.justwatch-tv-store {
+            background: #fbc500;
+        }
+
+        &.netflix {
+            background: #e50914;
+            color: #fff;
+        }
+
+        &.netflix-standard-with-ads,
+        &.netflix-kids {
+            background: #e50914;
+            color: #fff;
+        }
+
+        &.plex {
+            background: #f7c600;
+        }
+
+        &.tbs {
+            background: #30173e;
+            color: #fff;
+        }
+
+        &.tru-tv {
+            background: #d2f26e;
+        }
+
+        &.tnt {
+            background: #000;
+            color: #fff;
+        }
+
+        &.tubi-tv {
+            background: #45009d;
+            color: #fff;
+        }
+
+        &.youtube,
+        &.youtube-tv,
+        &.youtube-premium,
+        &.youtube-free {
+            background: #ff0033;
+            color: #fff;
+        }
+
+        /* ---- More services (brand colors) ---- */
+
+        &.abc {
+            background: #000;
+            color: #fff;
+        }
+
+        &.acorn-tv,
+        &.acorntv-amazon-channel,
+        &.acorn-tv-apple-tv-channel {
+            background: #78be20;
+        }
+
+        &.amc,
+        &.amc-plus,
+        &.amc-plus-amazon-channel,
+        &.amc-plus-apple-tv-channel,
+        &.amc-plus-roku-premium-channel {
+            background: #000;
+            color: #fff;
+        }
+
+        &.apple-tv,
+        &.apple-tv-amazon-channel {
+            background: #000;
+            color: #fff;
+        }
+
+        &.cinemax-amazon-channel,
+        &.cinemax-apple-tv-channel {
+            background: #000;
+            color: #fff;
+        }
+
+        &.criterion-channel {
+            background: #000;
+            color: #fff;
+        }
+
+        &.crunchyroll,
+        &.crunchyroll-amazon-channel {
+            background: #f47521;
+        }
+
+        &.discovery-plus,
+        &.discovery-plus-amazon-channel {
+            background: #2175d9;
+            color: #fff;
+        }
+
+        &.espn,
+        &.espn-plus {
+            background: #cc0000;
+            color: #fff;
+        }
+
+        &.fxnow {
+            background: #000;
+            color: #fff;
+        }
+
+        &.hallmark-plus-amazon-channel,
+        &.hallmark-plus-apple-tv-channel,
+        &.hallmark-tv-amazon-channel {
+            background: #5a2d82;
+            color: #fff;
+        }
+
+        &.hidive,
+        &.hidive-amazon-channel {
+            background: #00baff;
+        }
+
+        &.hulu {
+            background: #1ce783;
+        }
+
+        &.mgm-plus,
+        &.mgm-plus-amazon-channel,
+        &.mgm-plus-roku-premium-channel {
+            background: #000;
+            color: #fff;
+        }
+
+        &.mubi,
+        &.mubi-amazon-channel {
+            background: #001489;
+            color: #fff;
+        }
+
+        &.national-geographic {
+            background: #ffce00;
+        }
+
+        &.paramount-plus-premium,
+        &.paramount-plus-essential,
+        &.paramount-plus-amazon-channel,
+        &.paramount-plus-roku-premium-channel {
+            background: #0064ff;
+            color: #fff;
+        }
+
+        &.pbs,
+        &.pbs-kids,
+        &.pbs-kids-amazon-channel,
+        &.pbs-masterpiece-amazon-channel,
+        &.pbs-documentaries-amazon-channel,
+        &.pbs-living-amazon-channel {
+            background: #2638c4;
+            color: #fff;
+        }
+
+        &.peacock-premium,
+        &.peacock-premium-plus,
+        &.peacock-premium-plus-amazon-channel {
+            background: #000;
+            color: #fff;
+        }
+
+        &.pluto-tv {
+            background: #fff200;
+        }
+
+        &.shudder,
+        &.shudder-amazon-channel,
+        &.shudder-apple-tv-channel {
+            background: #d0021b;
+            color: #fff;
+        }
+
+        &.sling-tv-orange-and-blue {
+            background: #0084ff;
+            color: #fff;
+        }
+
+        &.spectrum-on-demand {
+            background: #0076d1;
+            color: #fff;
+        }
+
+        &.starz,
+        &.starz-amazon-channel,
+        &.starz-apple-tv-channel,
+        &.starz-roku-premium-channel {
+            background: #000;
+            color: #fff;
+        }
+
+        &.the-cw {
+            background: #00a651;
+        }
+
+        &.the-roku-channel {
+            background: #6f1ab1;
+            color: #fff;
+        }
+
+        &.vimeo {
+            background: #1ab7ea;
+        }
+
+        &.vix,
+        &.vix-premium-amazon-channel {
+            background: #ff5a00;
+        }
+
+        &.not-available {
+            background: none;
+            padding: 0;
+        }
+    }
+
     .card {
-        display: block;
+        align-items: center;
+        display: flex;
+        gap: 1rem;
         overflow: hidden;
         padding: 1rem;
         text-decoration: none;
     }
 
-    h2 {
-        margin: 0 0 0.25rem;
-        font-size: 1.1rem;
-    }
+    h2,
     p {
+        font-family: System-ui, sans-serif;
+    }
+
+    h2.card-title {
         margin: 0;
-        color: #666;
+        font-size: 1.5rem;
+    }
+    p.card-year,
+    p.card-watch-label,
+    p.card-service {
+        margin: 0;
+        color: #000;
     }
 </style>

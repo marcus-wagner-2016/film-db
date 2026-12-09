@@ -7,8 +7,11 @@ export type Movie = {
     title: string;
     year: string;
     poster: string;
-    name: string; // where to watch, e.g. "Stream: Netflix"
+    services: string[]; // where to watch, e.g. ["Netflix", "Hulu"]
+    streaming: boolean; // true = subscription/free, false = rent/buy only
 };
+
+type WatchInfo = { services: string[]; streaming: boolean };
 
 const apiKey = import.meta.env.TMDB_API_KEY;
 const BASE = "https://api.themoviedb.org/3";
@@ -29,10 +32,10 @@ async function tmdb(path: string, params: Record<string, string> = {}) {
 
 // Where to watch a movie in the US (1 request). Data provided by JustWatch.
 // Prefers subscription/free services, falls back to rent/buy.
-export async function getServices(id: number): Promise<string> {
+export async function getServices(id: number): Promise<WatchInfo> {
     const data = await tmdb(`/movie/${id}/watch/providers`);
     const region = data.results?.[REGION];
-    if (!region) return "Not available";
+    if (!region) return { services: [], streaming: false };
 
     // Unique provider names across the given categories
     const namesFor = (types: string[]) => [
@@ -45,12 +48,10 @@ export async function getServices(id: number): Promise<string> {
 
     // flatrate = subscription, ads = free with ads
     const streaming = namesFor(["flatrate", "free", "ads"]);
-    if (streaming.length) return `Stream: ${streaming.join(", ")}`;
+    if (streaming.length) return { services: streaming, streaming: true };
 
-    const rentBuy = namesFor(["rent", "buy"]);
-    if (rentBuy.length) return `Rent/buy: ${rentBuy.join(", ")}`;
-
-    return "Not available";
+    // Rent/buy only (empty list = not available anywhere)
+    return { services: namesFor(["rent", "buy"]), streaming: false };
 }
 
 // Turns TMDB's movie results into our Movie shape, adding where to watch.
@@ -62,7 +63,7 @@ async function toMovies(results: any[]): Promise<Movie[]> {
             title: m.title,
             year: m.release_date?.slice(0, 4) ?? "",
             poster: m.poster_path ? IMAGE_BASE + m.poster_path : "",
-            name: await getServices(m.id),
+            ...(await getServices(m.id)),
         })),
     );
 }
